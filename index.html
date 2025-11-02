@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <title>Toe Toe</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+    h1 { color: #4285F4; text-align: center; }
+    form div { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="number"], input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
+    button:hover { background-color: #45a049; }
+    #status { margin-top: 20px; padding: 10px; border-radius: 4px; text-align: center; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Toe Toe</h1>
+  
+  <form id="dataForm">
+    <div>
+      <label for="row_input">၁။ ထည့်သွင်းလိုသော Row အမှတ် (ဥပမာ: 22):</label>
+      <input type="number" id="row_input" name="row_input" required min="1" placeholder="B22 အတွက် 22 ရိုက်ပါ">
+    </div>
+    
+    <div>
+      <label for="value_input">၂။ ထည့်သွင်းလိုသော ဂဏန်းတန်ဖိုး:</label>
+      <input type="number" id="value_input" name="value_input" required placeholder="ဂဏန်းတန်ဖိုးကိုသာ ရိုက်ထည့်ပါ">
+    </div>
+    
+    <button type="submit">Sheet ထဲသို့ ထည့်သွင်းမည်</button>
+  </form>
+  
+  <div id="status"></div>
+
+  <script>
+    // Server-side (Apps Script) ကို ခေါ်ယူရန်
+    const form = document.getElementById('dataForm');
+    const statusDiv = document.getElementById('status');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault(); 
+      statusDiv.style.backgroundColor = '#fff3cd'; 
+      statusDiv.style.color = '#856404';
+      statusDiv.textContent = '...ထည့်သွင်းနေပါသည်...';
+
+      // Form Data ကို စုစည်းခြင်း
+      const formData = new FormData(form);
+      const data = {};
+      formData.forEach((value, key) => data[key] = value);
+      
+      // Google Apps Script ကို run ရန်
+      google.script.run
+        .withSuccessHandler(onSuccess)
+        .withFailureHandler(onError)
+        .doPost({parameter: data}); // doPost function ကို ခေါ်ခြင်း
+    });
+    
+    function onSuccess(response) {
+      const result = JSON.parse(response); 
+
+      if (result.success) {
+        statusDiv.style.backgroundColor = '#d4edda'; 
+        statusDiv.style.color = '#155724';
+        statusDiv.textContent = `✅ ${result.message}`;
+        form.reset(); 
+      } else {
+        onError(result.message);
+      }
+    }
+    
+    function onError(error) {
+      statusDiv.style.backgroundColor = '#f8d7da'; 
+      statusDiv.style.color = '#721c24';
+      statusDiv.textContent = `❌ အမှားအယွင်း: ${error}`;
+    }
+  </script>
+</body>
+</html>
